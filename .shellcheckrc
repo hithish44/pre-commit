@@ -1,0 +1,8 @@
+# shellcheck configuration for this repository.
+#
+# The hook scripts source scripts/common.sh which defines shared globals
+# (EXTRA_ARGS, FILES, dirs) and helper functions. shellcheck resolves the
+# sourced file via the `# shellcheck source=common.sh` directives, but
+# cross-file dataflow for these globals is not always tracked; disable the
+# "referenced but not assigned" check to avoid false positives.
+disable=SC2154

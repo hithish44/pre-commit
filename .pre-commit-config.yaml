@@ -1,0 +1,57 @@
+# Pre-commit configuration for the terraform-pre-commit-hooks repository itself.
+# This also serves as a reference for consuming repositories. The Terraform
+# hooks are wired up via `repo: local` so this repository dogfoods its own
+# scripts; the intentionally broken fixtures are excluded.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+
+  - repo: https://github.com/koalaman/shellcheck-precommit
+    rev: v0.10.0
+    hooks:
+      - id: shellcheck
+        args: ["-x"]
+
+  - repo: local
+    hooks:
+      - id: terraform-fmt
+        name: terraform fmt (self)
+        entry: scripts/terraform-fmt.sh
+        language: script
+        files: '\.(tf|tfvars)(\.json)?$'
+        exclude: ^tests/fixtures/
+        require_serial: true
+      - id: terraform-structural-check
+        name: terraform structural check (self)
+        entry: scripts/terraform-structural-check.sh
+        language: script
+        files: '\.(tf|tfvars)(\.json)?$'
+        exclude: ^tests/fixtures/
+        require_serial: true
+      - id: terraform-validate
+        name: terraform validate (self)
+        entry: scripts/terraform-validate.sh
+        language: script
+        files: '\.(tf|tfvars)(\.json)?$'
+        exclude: ^tests/fixtures/
+        require_serial: true
+      - id: terraform-tflint
+        name: tflint (self)
+        entry: scripts/terraform-tflint.sh
+        language: script
+        files: '\.(tf|tfvars)(\.json)?$'
+        exclude: ^tests/fixtures/
+        require_serial: true
+      - id: terraform-checkov
+        name: checkov (self)
+        entry: scripts/terraform-checkov.sh
+        language: script
+        files: '\.(tf|tfvars)(\.json)?$'
+        exclude: ^tests/fixtures/
+        require_serial: true

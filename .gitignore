@@ -1,0 +1,7 @@
+.terraform/
+.terragrunt-cache/
+*.tfstate
+*.tfstate.*
+.tflint.d/
+__pycache__/
+*.pyc

@@ -1,0 +1,61 @@
+# Pre-commit hooks for Terraform repositories.
+#
+# Consume this repository from your own `.pre-commit-config.yaml`:
+#
+#   repos:
+#     - repo: https://github.com/<your-org>/terraform-pre-commit-hooks
+#       rev: v1.0.0
+#       hooks:
+#         - id: terraform-fmt
+#         - id: terraform-structural-check
+#         - id: terraform-validate
+#         - id: terraform-tflint
+#         - id: terraform-checkov
+#
+# Requirements: terraform, tflint and checkov must be installed and on PATH.
+# All hooks are `language: script` and require bash + git.
+
+- id: terraform-fmt
+  name: terraform fmt
+  description: Format Terraform files (.tf/.tfvars/.tf.json/.tfvars.json) with `terraform fmt`. Modifies files in place - stage the result before committing.
+  entry: scripts/terraform-fmt.sh
+  language: script
+  files: '\.(tf|tfvars)(\.json)?$'
+  require_serial: true
+  stages: [pre-commit, pre-push]
+
+- id: terraform-structural-check
+  name: terraform structural check
+  description: Verify Terraform syntax and structure without `terraform init`. Runs `terraform fmt -check -diff` (never modifies) and `terraform validate` when the module is initialised.
+  entry: scripts/terraform-structural-check.sh
+  language: script
+  files: '\.(tf|tfvars)(\.json)?$'
+  require_serial: true
+  stages: [pre-commit, pre-push]
+
+- id: terraform-validate
+  name: terraform validate
+  description: Run `terraform validate` on each initialised module. Uninitialised modules are skipped with a note.
+  entry: scripts/terraform-validate.sh
+  language: script
+  files: '\.(tf|tfvars)(\.json)?$'
+  require_serial: true
+  stages: [pre-commit, pre-push]
+
+- id: terraform-tflint
+  name: tflint
+  description: Lint Terraform code with tflint. Runs per module directory and initialises the plugin registry (best-effort) when a .tflint.hcl is present.
+  entry: scripts/terraform-tflint.sh
+  language: script
+  files: '\.(tf|tfvars)(\.json)?$'
+  require_serial: true
+  stages: [pre-commit, pre-push]
+
+- id: terraform-checkov
+  name: checkov
+  description: Scan Terraform code for security and compliance issues with checkov. Scans the outermost directories that contain changed Terraform files.
+  entry: scripts/terraform-checkov.sh
+  language: script
+  files: '\.(tf|tfvars)(\.json)?$'
+  require_serial: true
+  stages: [pre-commit, pre-push]
